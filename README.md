@@ -24,7 +24,7 @@ yarn add @icedevml/tinypki-csr
 
 ### Single-file JavaScript bundle
 Suitable for usage on classic HTML5 web pages, without requiring any external dependencies.
-The entire bundle is approximately 500 kB.
+The entire bundle is approximately 285 kB.
 
 Download: **[tinypki-csr.js](https://github.com/icedevml/tinypki-csr/releases)**
 
@@ -39,3 +39,8 @@ After cloning the repository, run the following commands:
 yarn
 yarn build
 ```
+
+## Tests
+
+`yarn test` checks the built library with OpenSSL, which has to be installed. On GitHub, sample PKCS#12 files are also
+imported into the certificate stores of Windows, macOS, Firefox (NSS) and Java.

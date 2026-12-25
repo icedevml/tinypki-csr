@@ -1,15 +1,14 @@
-import * as forge from "node-forge";
-
-import {toPkcs12Asn1Generic} from "../internal/toPkcs12Asn1Generic";
-import {pemChainToDERB64Array} from "../internal/pemChainToDERB64Array";
+import {bufferToBase64} from "../internal/bufferToBase64";
+import {checkKeyMatchesCertificate, parseCertificateChain} from "../internal/certificates";
+import {encodePKCS12, type PKCS12Algorithm} from "../internal/pkcs12";
+import {base64ToBuffer} from "./base64ToBuffer";
 
 type PEMString = string;
 type Base64EncodedDER = string;
 
-type PKCS12Algorithm = "3des" | "aes128" | "aes192" | "aes256";
-
 export interface IGeneratePKCS12Params {
-    algorithm: RsaHashedKeyGenParams | EcKeyGenParams
+    /** the algorithm that the key pair was generated with */
+    algorithm: RsaHashedKeyGenParams | EcKeyGenParams | { name: "Ed25519" }
     certChainPEM: PEMString
     privKeyDERB64: Base64EncodedDER
     pkcs12Password: string
@@ -18,14 +17,13 @@ export interface IGeneratePKCS12Params {
 }
 
 export async function generatePKCS12({
+                                         algorithm,
                                          certChainPEM,
                                          privKeyDERB64,
                                          pkcs12Password,
                                          pkcs12Algorithm,
                                          allowWeakPassword,
                                      }: IGeneratePKCS12Params): Promise<Base64EncodedDER> {
-    let p12Asn1;
-
     // 3DES encryption for PKCS#12 was intentionally chosen in favor of other (more secure) algorithms
     // as of 2026 there is still a plenty of modern OSes that don't support strong encryption for PKCS#12
     // it's not a big security deal since the file is generated locally
@@ -47,12 +45,13 @@ export async function generatePKCS12({
         }
     }
 
-    const certDERB64Arr = pemChainToDERB64Array(certChainPEM);
+    if (typeof pkcs12Password !== "string") {
+        throw TypeError("Parameter pkcs12Password must be a string.");
+    }
 
-    p12Asn1 = toPkcs12Asn1Generic(privKeyDERB64, certDERB64Arr, pkcs12Password, {
-        algorithm: usePkcs12Alg,
-    });
+    const privateKey = base64ToBuffer(privKeyDERB64);
+    const chain = parseCertificateChain(certChainPEM);
+    await checkKeyMatchesCertificate(privateKey, algorithm, chain[0].certificate);
 
-    const p12Der = forge.asn1.toDer(p12Asn1).getBytes();
-    return forge.util.encode64(p12Der);
+    return bufferToBase64(await encodePKCS12(privateKey, chain.map(({der}) => der), pkcs12Password, usePkcs12Alg));
 }

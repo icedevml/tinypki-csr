@@ -16,16 +16,16 @@ jobs:
       attestations: write
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Use Node.js
-        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.x
 
       - name: Install corepack
         run: |
-          npm install -g corepack@0.34.6
+          npm install -g corepack@0.37.0
 
       - name: Enable corepack
         run: |
@@ -39,21 +39,25 @@ jobs:
         run: |
           yarn build
 
+      - name: Run tests
+        run: |
+          yarn test
+
       - name: Generate artifact attestation (js bundle)
         if: github.event_name == 'release'
-        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: 'dist/tinypki-csr.js'
 
       - name: Generate artifact attestation (source map)
         if: github.event_name == 'release'
-        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: 'dist/tinypki-csr.js.map'
 
       - name: Upload release artifact
         if: github.event_name == 'release'
-        uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           body: |
             The file `tinypki-csr.js` contains a single-file JavaScript bundle that could be included in any HTML5 web page without any extra dependencies. The build was created automatically, using GitHub Actions and has the [artifact attestation](https://github.com/icedevml/tinypki-csr/attestations?q=tinypki-csr.js) available.

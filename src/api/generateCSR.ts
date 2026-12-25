@@ -53,7 +53,8 @@ export async function generateCSR({
         signingAlgorithm: algorithm,
         extensions: [
             new x509.KeyUsagesExtension(x509.KeyUsageFlags.digitalSignature | x509.KeyUsageFlags.keyEncipherment),
-            new x509.SubjectAlternativeNameExtension(sansExtValues)
+            // the extension isn't allowed to be empty
+            ...(sansExtValues.length ? [new x509.SubjectAlternativeNameExtension(sansExtValues)] : [])
         ],
         attributes: []
     });
