@@ -6,21 +6,24 @@ on:
   pull_request:
     branches: [ "master" ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-24.04
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Use Node.js
-        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.x
 
       - name: Install corepack
         run: |
-          npm install -g corepack@0.34.6
+          npm install -g corepack@0.37.0
 
       - name: Enable corepack
         run: |
@@ -34,6 +37,70 @@ jobs:
         run: |
           yarn build
 
+      - name: Run tests
+        run: |
+          yarn test
+
       - name: Run pack
         run: |
           yarn pack
+
+      - name: Make sample PKCS#12 files
+        run: |
+          node tests/make-samples.mjs samples
+
+      - name: Import them into the certificate stores of Firefox (NSS) and Java
+        run: |
+          sudo apt-get update && sudo apt-get install -y libnss3-tools
+          sh tests/import-linux.sh samples
+
+      - name: Upload the samples
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: samples
+          path: samples/
+
+  # the files have to be accepted by the operating systems, not only by OpenSSL
+  import:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-15, macos-26, windows-2022, windows-2025 ]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Download the samples
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: samples
+          path: samples
+
+      - name: Import into a macOS keychain
+        if: runner.os == 'macOS'
+        run: |
+          security create-keychain -p test test.keychain
+          for file in samples/*.p12; do
+            echo "$file"
+            security import "$file" -k test.keychain -P "$(cat samples/password.txt)"
+          done
+          # an identity = a certificate together with its private key
+          security find-identity test.keychain
+          test "$(security find-identity test.keychain | grep -c 'tinypki-csr sample' )" -ge "$(ls samples/*.p12 | wc -l)"
+
+      # Windows PowerShell uses .NET Framework, with the limit of iterations
+      - name: Import into a Windows certificate store
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $text = (Get-Content samples/password.txt -Raw).Trim()
+          $password = ConvertTo-SecureString $text -AsPlainText -Force
+          foreach ($file in Get-ChildItem samples/*.p12) {
+            Write-Host $file.Name
+            $flags = [Security.Cryptography.X509Certificates.X509KeyStorageFlags]::DefaultKeySet
+            $loaded = New-Object Security.Cryptography.X509Certificates.X509Certificate2($file.FullName, $text, $flags)
+            if (-not $loaded.HasPrivateKey) { throw "No private key in .NET" }
+            $imported = Import-PfxCertificate -FilePath $file.FullName -CertStoreLocation Cert:\CurrentUser\My -Password $password
+            if (-not ($imported | Where-Object { $_.HasPrivateKey })) { throw "No private key in the store" }
+          }

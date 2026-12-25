@@ -7,6 +7,9 @@
  * that is easily installable in most operating systems and browsers.
  */
 
+// required by @peculiar/x509, has to be the first import
+import "reflect-metadata";
+
 import type {IGenerateCSRParams} from "./api/generateCSR";
 import type {IGeneratePKCS12Params} from "./api/generatePKCS12";
 import type {IGenerateSelfSignedCertParams} from "./api/generateSelfSignedCert";
