@@ -1,18 +1,18 @@
 {
-  "name": "@icedevml/tinypki-csr",
-  "version": "3.0.0",
+  "name": "@tinypki/tinypki-csr",
+  "version": "3.0.1",
   "description": "TinyPKI CSR/PKCS12 Generator Library",
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/types/index.d.ts",
-  "repository": "https://github.com/icedevml/tinypki-csr",
+  "repository": "https://github.com/tinypki/tinypki-csr",
   "author": "Michal Leszczynski ml@icedev.pl (https://github.com/icedevml)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/icedevml/tinypki-csr/issues"
+    "url": "https://github.com/tinypki/tinypki-csr/issues"
   },
-  "homepage": "https://github.com/icedevml/tinypki-csr",
+  "homepage": "https://github.com/tinypki/tinypki-csr",
   "exports": {
     ".": {
       "import": "./dist/index.js",

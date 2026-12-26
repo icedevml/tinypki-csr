@@ -8,29 +8,29 @@ A part of TinyPKI project, with the intention to facilitate higher adoption of m
 
 ## Demo
 
-See the **[library demo](https://icedevml.github.io/tinypki-csr/)** for further reference.
+See the **[library demo](https://tinypki.github.io/tinypki-csr/)** for further reference.
 
 ## Installation
 
 This library is distributed in two formats.
 
 ### ESM library
-Suitable for SPA frameworks (like React.js), available on NPM Registry as [@icedevml/tinypki-csr](https://www.npmjs.com/package/@icedevml/tinypki-csr).
+Suitable for SPA frameworks (like React.js), available on NPM Registry as [@tinypki/tinypki-csr](https://www.npmjs.com/package/@tinypki/tinypki-csr).
 
 ```bash
-npm install --save @icedevml/tinypki-csr
-yarn add @icedevml/tinypki-csr
+npm install --save @tinypki/tinypki-csr
+yarn add @tinypki/tinypki-csr
 ```
 
 ### Single-file JavaScript bundle
 Suitable for usage on classic HTML5 web pages, without requiring any external dependencies.
 The entire bundle is approximately 285 kB.
 
-Download: **[tinypki-csr.js](https://github.com/icedevml/tinypki-csr/releases)**
+Download: **[tinypki-csr.js](https://github.com/tinypki/tinypki-csr/releases)**
 
 ## Usage
 
-See [`demo/`](https://github.com/icedevml/tinypki-csr/tree/master/demo) directory for usage examples.
+See [`demo/`](https://github.com/tinypki/tinypki-csr/tree/master/demo) directory for usage examples.
 
 ## Manual building
 

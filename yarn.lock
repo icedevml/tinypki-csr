@@ -187,24 +187,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@icedevml/tinypki-csr@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "@icedevml/tinypki-csr@workspace:."
-  dependencies:
-    "@peculiar/asn1-cms": "npm:3.2.0"
-    "@peculiar/asn1-pfx": "npm:3.2.0"
-    "@peculiar/asn1-pkcs8": "npm:3.2.0"
-    "@peculiar/asn1-schema": "npm:3.2.0"
-    "@peculiar/asn1-x509": "npm:3.2.0"
-    "@peculiar/x509": "npm:3.1.0"
-    asn1js: "npm:4.1.0"
-    esbuild: "npm:^0.28.2"
-    node-forge: "npm:1.4.5"
-    reflect-metadata: "npm:0.2.2"
-    typescript: "npm:^7.1.2"
-  languageName: unknown
-  linkType: soft
-
 "@peculiar/asn1-asym-key@npm:^3.2.0":
   version: 3.2.0
   resolution: "@peculiar/asn1-asym-key@npm:3.2.0"
@@ -372,6 +354,24 @@ __metadata:
   checksum: 10c0/4f2f07555f236ae6567a97fd7739489acc8c57f6351dd5fa9fcc8ecb3b35b0b21dc169c8f74391256733720f9ac8eb89611ca05365e6f1b47e35e5bee431adc2
   languageName: node
   linkType: hard
+
+"@tinypki/tinypki-csr@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "@tinypki/tinypki-csr@workspace:."
+  dependencies:
+    "@peculiar/asn1-cms": "npm:3.2.0"
+    "@peculiar/asn1-pfx": "npm:3.2.0"
+    "@peculiar/asn1-pkcs8": "npm:3.2.0"
+    "@peculiar/asn1-schema": "npm:3.2.0"
+    "@peculiar/asn1-x509": "npm:3.2.0"
+    "@peculiar/x509": "npm:3.1.0"
+    asn1js: "npm:4.1.0"
+    esbuild: "npm:^0.28.2"
+    node-forge: "npm:1.4.5"
+    reflect-metadata: "npm:0.2.2"
+    typescript: "npm:^7.1.2"
+  languageName: unknown
+  linkType: soft
 
 "@typescript/typescript-aix-ppc64@npm:7.1.2":
   version: 7.1.2
