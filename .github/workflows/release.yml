@@ -67,7 +67,9 @@ jobs:
             dist/tinypki-csr.js
             dist/tinypki-csr.js.map
 
-      - name: Release NPM package
+      # It isn't public yet: a maintainer has to approve it with 2FA, under "Staged Packages" on npmjs.com
+      - name: Stage NPM package
         if: github.event_name == 'release'
         run: |
-          yarn npm publish --provenance --access public
+          yarn pack --out package.tgz
+          npm stage publish ./package.tgz --provenance --access public
